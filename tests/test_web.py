@@ -1,12 +1,16 @@
 import json
+import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pytest
 from conftest import CRYPTO, csrf, legacy_database, register
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
+from quiet_feed import editions
 from quiet_feed.app import create_app
-from quiet_feed.models import EditionArticle, Feed, UserSettings
+from quiet_feed.models import Edition, EditionArticle, Feed, UserSettings
 
 
 def login(client):
@@ -89,6 +93,33 @@ def test_close_preserves_progress_and_other_user_cannot_mutate(config):
             ).status_code
             == 404
         )
+
+
+@pytest.mark.parametrize("day", [1, 2])
+def test_article_opened_from_archive_returns_to_its_issue(config, monkeypatch, day):
+    monkeypatch.setattr(
+        editions, "local_now", lambda _: datetime(2025, 1, day, 6, tzinfo=ZoneInfo("Africa/Harare"))
+    )
+    legacy_database(config.database_path)
+    with TestClient(create_app(config)) as client:
+        login(client)
+        with client.app.state.database.transaction() as session:
+            session.get(Edition, "edition").closed_at = None
+
+        issue_url = "/archive/2025-01-01"
+        archive = client.get("/archive")
+        assert f'href="{issue_url}"' in archive.text
+        issue = client.get(issue_url)
+        article_url = re.search(r'class="story" href="([^"]+)"', issue.text).group(1)
+        article = client.get(article_url)
+        for link_class in ("back-link", "floating-back"):
+            back_url = re.search(rf'class="{link_class}" href="([^"]+)"', article.text).group(1)
+            assert back_url == issue_url
+        assert "Back issue" in client.get(back_url).text
+
+        direct_article = client.get("/article/progress")
+        expected = "/" if day == 1 else issue_url
+        assert f'class="floating-back" href="{expected}"' in direct_article.text
 
 
 def test_progress_validation_clamping_and_persistence(config):

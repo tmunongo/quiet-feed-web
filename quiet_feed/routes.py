@@ -266,14 +266,12 @@ def article_page(article_id: str, request: Request, user=Depends(current_user)):
         ).first()
         if not row:
             raise HTTPException(404, "Article not found.")
-        latest = session.scalar(
-            select(Edition.date)
-            .where(Edition.user_id == user.id)
-            .order_by(Edition.date.desc())
-            .limit(1)
-        )
     progress, article, feed, edition = row
-    back = "/" if edition.date == latest and not edition.closed_at else f"/archive/{edition.date}"
+    today = editions.local_now(request.state.settings).date().isoformat()
+    from_archive = request.query_params.get("archive") == "1"
+    back_url = f"/archive/{edition.date}"
+    if not from_archive and edition.date == today and not edition.closed_at:
+        back_url = "/"
     return render(
         request,
         "article.html",
@@ -281,7 +279,7 @@ def article_page(article_id: str, request: Request, user=Depends(current_user)):
         article=article,
         feed=feed,
         edition=edition,
-        back_url=back,
+        back_url=back_url,
         content=sanitize_html(article.content_html),
     )
 

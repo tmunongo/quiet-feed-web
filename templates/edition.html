@@ -40,7 +40,7 @@
       {% else %}<h2 class="category-heading">{{ category }}</h2>{% endif %}
       <ul class="story-list" {% if not archive %}x-show="!collapsed"{% if category in collapsed %} x-cloak{% endif %}{% endif %}>
         {% for story in stories %}
-        <li><a class="story{% if story.progress.read %} is-read{% endif %}" href="/article/{{ story.progress.id }}">
+        <li><a class="story{% if story.progress.read %} is-read{% endif %}" href="/article/{{ story.progress.id }}{% if archive %}?archive=1{% endif %}">
           <h3>{{ story.article.title }}</h3><p class="dateline">{{ story.feed.title }}{% if story.article.published_at %} · {{ story.article.published_at|date_label('%b %d') }}{% endif %}{% if not archive and story.progress.scroll_percent and not story.progress.read %} · {{ story.progress.scroll_percent }}% read{% endif %}</p>
         </a></li>
         {% endfor %}
