@@ -361,10 +361,6 @@ img {
   border-top:1px solid var(--line);
 }
 
-.close-edition p {
-  margin:.5rem 0 0;
-}
-
 .edition-heading {
   align-items:center;
 }

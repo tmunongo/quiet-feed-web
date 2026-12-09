@@ -124,7 +124,7 @@ def main():
                         CRYPTO["passwords"][0]["password"]
                     )
                     page.get_by_role("button", name="Sign in", exact=True).click()
-                    page.get_by_role("button", name="Fetch now instead").click()
+                    page.get_by_role("button", name="Fetch now", exact=True).click()
                     expect(
                         page.get_by_role("link", name=re.compile("A long new story"))
                     ).to_be_visible()
@@ -158,8 +158,8 @@ def main():
                     page.screenshot(path=str(artifacts / "reader-desktop.png"), full_page=True)
                     page.goto(origin + "/")
                     page.get_by_role("button", name="Close today’s edition").click()
-                    expect(page.get_by_text("That’s enough for today.")).to_be_visible()
-                    page.get_by_role("link", name="Revisit this edition").click()
+                    expect(page.get_by_role("heading", name="Edition closed")).to_be_visible()
+                    page.get_by_role("link", name="View in archive").click()
                     expect(
                         page.get_by_role("link", name=re.compile("A long new story"))
                     ).to_be_visible()
@@ -203,7 +203,7 @@ def main():
                     ).to_be_visible()
                     page.get_by_role("button", name="Toggle navigation menu").click()
                     page.locator("#mobile-nav").get_by_role("button", name="Sign out").click()
-                    expect(page.get_by_role("heading", name="Welcome back.")).to_be_visible()
+                    expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
                     assert not errors, errors
                     browser.close()
                 print(

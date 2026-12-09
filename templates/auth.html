@@ -4,8 +4,7 @@
 {% block content %}
 <div class="auth-shell">
   <p class="dateline">quiet feed</p>
-  <h1>{{ 'Make room for quiet.' if register else 'Welcome back.' }}</h1>
-  <p class="muted">{{ 'One edition a day. No infinite scroll, no badges, no noise.' if register else 'Your edition is waiting.' }}</p>
+  <h1>{{ 'Create account' if register else 'Sign in' }}</h1>
   {% if message %}<p role="alert" class="error-message">{{ message }}</p>{% endif %}
   <form action="{{ '/register' if register else '/login' }}" method="post" class="stack">
     {{ csrf(csrf_token) }}
@@ -14,6 +13,6 @@
     <label>Password<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="{{ 'new-password' if register else 'current-password' }}"></label>
     <button class="button primary">{{ 'Create account' if register else 'Sign in' }}</button>
   </form>
-  <p class="small muted">{{ 'Already have an account?' if register else 'New to Quiet Feed?' }} <a href="{{ '/login' if register else '/register' }}">{{ 'Sign in' if register else 'Create an account' }}</a></p>
+  <p class="small"><a href="{{ '/login' if register else '/register' }}">{{ 'Sign in' if register else 'Create an account' }}</a></p>
 </div>
 {% endblock %}

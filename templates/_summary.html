@@ -15,7 +15,7 @@
   {% elif summary and summary.status == 'generating' %}<p class="muted" role="status">Preparing your dispatch…</p>
   {% else %}
     {% if summary and summary.error_message %}<p class="error-message" role="alert">{{ summary.error_message }}</p>{% endif %}
-    {% if not (settings.ai_digest_enabled and settings.gemini_api_key) %}<p class="muted">Enable AI daily digests in <a href="/settings">Settings</a> to generate a dispatch.</p>{% endif %}
+    {% if not (settings.ai_digest_enabled and settings.gemini_api_key) %}<p class="muted">Configure Google Gemini in <a href="/settings">Settings</a> to generate a dispatch.</p>{% endif %}
   {% endif %}
   {% if (not summary or summary.status != 'generating') and settings.ai_digest_enabled and settings.gemini_api_key and (full or not summary or summary.status != 'completed') %}
   <form action="/edition/{{ view.edition.id }}/summary{% if full %}?full=1{% endif %}" method="post" hx-post="/edition/{{ view.edition.id }}/summary{% if full %}?full=1{% endif %}" hx-target="#dispatch-summary" hx-swap="outerHTML" hx-disabled-elt="find button">

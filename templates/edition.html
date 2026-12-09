@@ -5,14 +5,12 @@
 <div class="page{% if not archive %} page-edition{% endif %}">
 {% if not view %}
   <div class="empty-state">
-    <p class="dateline">{{ 'No edition yet' if feed_count == 0 else 'Next edition' }}</p>
-    <h1>{{ 'Your first edition arrives' if feed_count == 0 else 'Arriving today' }} at {{ settings.edition_time }}.</h1>
     {% if feed_count == 0 %}
-    <p class="muted">Add a few feeds and Quiet Feed will quietly compile them into your first edition once the clock strikes your scheduled time.</p>
-    <a href="/feeds" class="button primary">Add your feeds</a>
+    <h1>No feeds subscribed</h1>
+    <a href="/feeds" class="button primary">Add feeds</a>
     {% else %}
-    <p class="muted">{{ feed_count }} feed{{ 's' if feed_count != 1 }} subscribed. There's nothing to do until your edition is ready.</p>
-    {% if not settings.habits_mode %}<form action="/edition/fetch" method="post">{{ csrf(csrf_token) }}<button class="button">Fetch now instead</button></form>{% endif %}
+    <h1>Next edition at {{ settings.edition_time }}</h1>
+    {% if not settings.habits_mode %}<form action="/edition/fetch" method="post">{{ csrf(csrf_token) }}<button class="button">Fetch now</button></form>{% endif %}
     {% endif %}
   </div>
 {% else %}
@@ -27,9 +25,9 @@
     {% if archive %}{{ seal(edition) }}{% endif %}
   </header>
   {% if sealed %}
-  <div class="empty-state">{{ seal(edition, true) }}<h2>That’s enough for today.</h2><p class="muted">Next edition arrives tomorrow at {{ settings.edition_time }}.</p><a href="/archive/{{ edition.date }}">Revisit this edition</a></div>
+  <div class="empty-state">{{ seal(edition, true) }}<h2>Edition closed</h2><p class="muted">Next edition tomorrow at {{ settings.edition_time }}.</p><a href="/archive/{{ edition.date }}">View in archive</a></div>
   {% elif view.total == 0 %}
-  <div class="empty-state"><p class="dateline">Quiet day</p><p class="muted">None of your feeds published anything new before this edition was sealed. Some days are just quiet.</p></div>
+  <div class="empty-state"><p class="muted">No new articles in this edition.</p></div>
   {% else %}
     {% if view.summary or (not archive and settings.ai_digest_enabled) %}{% set full = false %}{% include "_summary.html" %}{% endif %}
     {% for category, stories in view.categories.items() %}
@@ -46,7 +44,7 @@
       </ul>
     </section>
     {% endfor %}
-    {% if not archive %}<div class="close-edition"><form action="/edition/{{ edition.id }}/close" method="post">{{ csrf(csrf_token) }}<button class="button small">Close today’s edition</button></form><p class="muted small">Articles stay available in the archive.</p></div>{% endif %}
+    {% if not archive %}<form class="close-edition" action="/edition/{{ edition.id }}/close" method="post">{{ csrf(csrf_token) }}<button class="button small">Close today’s edition</button></form>{% endif %}
   {% endif %}
 {% endif %}
 </div>
