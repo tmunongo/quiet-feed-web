@@ -13,5 +13,5 @@
     {% if article.url.startswith(('http://', 'https://')) %}<a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">Open original ↗</a>{% endif %}
   </div>
 </div>
-<a class="floating-back" href="{{ back_url }}" aria-label="Back to edition">← <span>Back to edition</span></a>
+{% include "_reader_return.html" %}
 {% endblock %}
