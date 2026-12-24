@@ -133,6 +133,7 @@ def edition_view(database, edition_id, user_id):
         )
         return {
             "edition": edition,
+            "edition_article_ids": {progress.id for progress, _, _ in rows},
             "categories": dict(sorted(groups.items())),
             "summary": summary,
             "total": len(rows),

@@ -5,11 +5,12 @@
   {% if summary and summary.status == 'generating' %}hx-get="/edition/{{ view.edition.id }}/summary{% if full %}?full=1{% endif %}" hx-trigger="every 2.5s" hx-swap="outerHTML"{% endif %}>
   {% if not full %}<h2>The Morning Dispatch</h2>{% endif %}
   {% if summary and summary.status == 'completed' %}
+    {% set content = summary.content_markdown|dispatch(view.edition_article_ids) %}
     {% if full %}
-    <article class="article-body" hx-disable x-ignore>{{ summary.content_markdown|dispatch }}</article>
+    <article class="article-body" hx-disable x-ignore>{{ content }}</article>
     <p class="dateline dispatch-meta">{{ (summary.prompt_tokens or 0) + (summary.completion_tokens or 0) }} tokens · {{ summary.model }}</p>
     {% else %}
-    <div class="dispatch-preview">{{ summary.content_markdown|dispatch }}</div>
+    <div class="dispatch-preview">{{ content }}</div>
     <a class="dispatch-link" href="/dispatch?date={{ view.edition.date }}">Read full dispatch <span aria-hidden="true">→</span></a>
     {% endif %}
   {% elif summary and summary.status == 'generating' %}<p class="muted" role="status">Preparing your dispatch…</p>

@@ -20,7 +20,8 @@ def test_sanitizing_article_html_blocks_scripts_handlers_and_framework_attribute
 def test_dispatch_only_links_internal_article_ids_and_escapes_html():
     result = str(
         render_dispatch(
-            "### The Lead\n\n**Good** [story](/article/ea_123) and [bad](javascript:alert) <script>alert(1)</script>\n\n- One\n- Two"
+            "### The Lead\n\n**Good** [story](/article/ea_123) and [bad](javascript:alert) <script>alert(1)</script>\n\n- One\n- Two",
+            {"ea_123"},
         )
     )
     assert '<a href="/article/ea_123">story</a>' in result

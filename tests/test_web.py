@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from quiet_feed import editions
 from quiet_feed.app import create_app
-from quiet_feed.models import Edition, EditionArticle, Feed, UserSettings
+from quiet_feed.models import Edition, EditionArticle, EditionSummary, Feed, UserSettings
 
 
 def login(client):
@@ -58,6 +58,19 @@ def test_pages_htmx_and_static_assets(client):
         "/icons/icon-source.svg",
     ]:
         assert client.get(path).status_code == 200
+
+
+def test_dispatch_links_only_to_articles_in_the_edition(config):
+    legacy_database(config.database_path)
+    with TestClient(create_app(config)) as client:
+        login(client)
+        with client.app.state.database.transaction() as session:
+            summary = session.get(EditionSummary, "summary")
+            summary.content_markdown += " and [Other story](/article/invented)"
+        for path in ["/edition/edition/summary", "/dispatch?date=2025-01-01"]:
+            page = client.get(path).text
+            assert '<a href="/article/progress">Existing story</a> and Other story' in page
+            assert "/article/invented" not in page
 
 
 def test_close_preserves_progress_and_other_user_cannot_mutate(config):

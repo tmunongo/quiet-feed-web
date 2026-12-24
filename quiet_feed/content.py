@@ -43,8 +43,8 @@ def plain_text(value):
     return re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
 
 
-def render_dispatch(value):
-    """Render the original dispatch Markdown subset; only internal article links."""
+def render_dispatch(value, edition_article_ids):
+    """Render dispatch Markdown with links only to articles in this edition."""
 
     def inline(text):
         text = html.escape(text)
@@ -53,7 +53,8 @@ def render_dispatch(value):
 
         def link(match):
             title, href = match.groups()
-            if re.fullmatch(r"/article/[a-zA-Z0-9_-]+", href):
+            article = re.fullmatch(r"/article/([a-zA-Z0-9_-]+)", href)
+            if article and article[1] in edition_article_ids:
                 return f'<a href="{href}">{title}</a>'
             return title
 
